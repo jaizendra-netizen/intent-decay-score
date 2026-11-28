@@ -1,0 +1,10 @@
+{
+  "name": "intentdecayscore",
+  "description": "Elixir library and Mix task: account score from buying signals that lose half their value every N days, MIT",
+  "sidebar": [
+    {
+      "title": "Overview",
+      "href": "/"
+    }
+  ]
+}

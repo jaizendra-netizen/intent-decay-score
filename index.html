@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>intentdecayscore | OneGTMLab</title>
+<meta name="description" content="Elixir library and Mix task: account score from buying signals that lose half their value every N days, MIT">
+<style>body{font:16px/1.6 system-ui,sans-serif;max-width:46rem;margin:2rem auto;padding:0 1rem;color:#1b1f23}pre{background:#f6f8fa;padding:1rem;overflow:auto}code{background:#f6f8fa;padding:.1em .3em}table{border-collapse:collapse}td,th{border:1px solid #d0d7de;padding:.3rem .6rem}</style>
+</head><body>
+<main>
+<h1 dir="auto">intent_decay_score</h1>
+<p dir="auto">An Elixir library and Mix task that turns <a href="https://www.onegtmlab.dev/glossary/intent-data">intent data</a> into an account score that fades with time. Every signal has a weight<br>
+and an age in days; it counts for <code class="notranslate">weight x 0.5^(age / half-life)</code>, so a signal one half-life old is worth half and fresh intent outranks old intent. The account score is the<br>
+sum. Offline, no dependencies.<br>
+Built by <a href="https://www.onegtmlab.dev/glossary/intent-data">OneGTMLab</a> (GTM engineering for B2B teams).</p>
+<h2 dir="auto">Install</h2>
+<div class="highlight highlight-source-elixir" dir="auto"><pre class="notranslate"><span class="pl-k">def</span> <span class="pl-en">deps</span><span class="pl-kos">,</span> <span class="pl-pds">do: </span><span class="pl-kos">[</span><span class="pl-kos">{</span><span class="pl-pds">:intent_decay_score</span><span class="pl-kos">,</span> <span class="pl-s">"~&gt; 1.0"</span><span class="pl-kos">}</span><span class="pl-kos">]</span></pre></div>
+<h2 dir="auto">Use</h2>
+<div class="highlight highlight-source-csv" dir="auto"><pre class="notranslate"><span class="pl-en">account</span><span class="pl-k">,</span><span class="pl-en">signal</span><span class="pl-k">,</span><span class="pl-en">weight</span><span class="pl-k">,</span><span class="pl-en">age_days</span>
+<span class="pl-s">Acme</span><span class="pl-k">,</span><span class="pl-s">pricing_page</span><span class="pl-k">,</span><span class="pl-s">10</span><span class="pl-k">,</span><span class="pl-s">0</span>
+<span class="pl-s">Acme</span><span class="pl-k">,</span><span class="pl-s">job_post</span><span class="pl-k">,</span><span class="pl-s">20</span><span class="pl-k">,</span><span class="pl-s">14</span>
+<span class="pl-s">Globex</span><span class="pl-k">,</span><span class="pl-s">funding</span><span class="pl-k">,</span><span class="pl-s">30</span><span class="pl-k">,</span><span class="pl-s">28</span>
+<span class="pl-s">Globex</span><span class="pl-k">,</span><span class="pl-s">pricing_page</span><span class="pl-k">,</span><span class="pl-s">10</span><span class="pl-k">,</span><span class="pl-s">1</span></pre></div>
+<div class="highlight highlight-source-shell" dir="auto"><pre class="notranslate">mix intent.decay signals.csv --half-life 14</pre></div>
+<pre class="notranslate"><code class="notranslate">account        score  signals  newest_days
+Acme            20.0        2            0
+Globex          17.0        2            1
+</code></pre>
+<p dir="auto">Acme: 10 + 20 x 0.5 = 20.0. Globex: 30 x 0.25 + 10 x 0.5^(1/14) = 17.0 (7.5 + 9.5). The half-life defaults to 14 days. From code:</p>
+<div class="highlight highlight-source-elixir" dir="auto"><pre class="notranslate"><span class="pl-kos">{</span><span class="pl-pds">:ok</span><span class="pl-kos">,</span> <span class="pl-s1">signals</span><span class="pl-kos">}</span> <span class="pl-c1">=</span> <span class="pl-v">IntentDecayScore</span><span class="pl-c1">.</span><span class="pl-en">parse_csv</span><span class="pl-kos">(</span><span class="pl-v">File</span><span class="pl-c1">.</span><span class="pl-en">read!</span><span class="pl-kos">(</span><span class="pl-s">"signals.csv"</span><span class="pl-kos">)</span><span class="pl-kos">)</span>
+<span class="pl-v">IntentDecayScore</span><span class="pl-c1">.</span><span class="pl-en">score</span><span class="pl-kos">(</span><span class="pl-s1">signals</span><span class="pl-kos">,</span> <span class="pl-c1">14</span><span class="pl-kos">)</span>   <span class="pl-c"># [%{account: "Acme", score: 20.0, signals: 2, newest_days: 0.0}, ...]</span></pre></div>
+<p dir="auto">A weight or age that is not a number, a negative age, a missing column or an unreadable file prints <code class="notranslate">error: ...</code> and exits 1; a bad option exits 2.</p>
+<h2 dir="auto">Test</h2>
+<div class="highlight highlight-source-shell" dir="auto"><pre class="notranslate">mix <span class="pl-c1">test</span></pre></div>
+<p dir="auto">MIT licence.</p>
+</main>
+<footer><p>Source: <a href="https://github.com/jaizendra-netizen/intent-decay-score">github.com/jaizendra-netizen/intent-decay-score</a>. Maintained by <a href="https://www.onegtmlab.dev">OneGTMLab</a>.</p></footer>
+</body></html>
